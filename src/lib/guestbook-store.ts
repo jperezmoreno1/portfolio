@@ -26,8 +26,15 @@ export async function readDrawings(): Promise<Drawing[]> {
 
 export function addDrawing(paths: string[]): Promise<Drawing> {
     return withLock(async () => {
+
         const drawings = await readDrawings();
         const drawing = { id: randomUUID(), createdAt: new Date().toISOString(), paths };
-        drawings.push(drawing)
+
+        drawings.push(drawing);
+        drawings.slice(-1, MAX_DRAWINGS + 1);
+
+        mkdir(dirname(FILE), { recursive: true });
+        
+        await writeFile(FILE + ".tmp", );
     })
 }
