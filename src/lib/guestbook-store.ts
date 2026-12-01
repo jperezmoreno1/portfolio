@@ -35,6 +35,9 @@ export function addDrawing(paths: string[]): Promise<Drawing> {
 
         mkdir(dirname(FILE), { recursive: true });
         
-        await writeFile(FILE + ".tmp", );
+        await writeFile(FILE + ".tmp", JSON.stringify(drawing));
+        await rename(FILE + ".tmp", FILE);
+
+        return drawing;
     })
 }
