@@ -28,14 +28,17 @@ export function addDrawing(paths: string[]): Promise<Drawing> {
     return withLock(async () => {
 
         const drawings = await readDrawings();
-        const drawing = { id: randomUUID(), createdAt: new Date().toISOString(), paths };
+        const drawing = { id: randomUUID(), 
+            createdAt: new Date().toISOString(), 
+            paths
+        };
 
         drawings.push(drawing);
-        drawings.slice(-1, MAX_DRAWINGS + 1);
+        drawings.slice(-MAX_DRAWINGS);
 
-        mkdir(dirname(FILE), { recursive: true });
+        await mkdir(dirname(FILE), { recursive: true });
         
-        await writeFile(FILE + ".tmp", JSON.stringify(drawing));
+        await writeFile(FILE + ".tmp", JSON.stringify(drawings));
         await rename(FILE + ".tmp", FILE);
 
         return drawing;
