@@ -6,7 +6,7 @@ import { addDrawing, readDrawings } from "../../lib/guestbook-store";
 export const prerender = false;
 
 const MAX_BODY_CHARS = 200_000;
-const RATE_LIMIT_MS = 30_000;
+const RATE_LIMIT_MS = 60_000;
 
 const lastSubmit = new Map<string, number>();
 
@@ -20,19 +20,18 @@ function json(data: unknown, status = 200): Response {
 export const GET: APIRoute = async () => {
     const drawings = await readDrawings();
 
-    console.log("Drawings:", drawings);
-    console.log("Type:", typeof drawings);
-    console.log("Is array:", Array.isArray(drawings));
-    
+    console.log("Drawings:", drawings);     
     const reverseDrawings = [...drawings].reverse();
     return json(reverseDrawings);
 };
 
 export const POST: APIRoute = async ( {request, clientAddress }) => {
     const now = Date.now();
+    const previous = lastSubmit.get(clientAddress);
 
-    if (lastSubmit.get(clientAddress) !== undefined) {
-        const elapsed = now - lastSubmit.get(clientAddress)!;
+    if (previous !== undefined) {
+        const elapsed = now - previous;
+
         if (elapsed < RATE_LIMIT_MS) {
             return json( "Too many requests", 429);
         };
@@ -55,6 +54,8 @@ export const POST: APIRoute = async ( {request, clientAddress }) => {
     if (!result.success) {
         return json("Invalid submission", 400);
     }
+
+    lastSubmit.set(clientAddress, Date.now());
 
     const paths = result.data.strokes.map((stroke) => strokeToPath(stroke.points));
 
